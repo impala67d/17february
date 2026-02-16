@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спасибо, что ты есть</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            line-height: 1.6;
+        }
+
+        /* Фиксированная кнопка управления музыкой */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            transition: 0.3s;
+            border: none;
+            font-size: 16px;
+        }
+
+        .music-control:hover {
+            background: rgba(255, 75, 125, 0.8);
+            transform: scale(1.05);
+        }
+
+        /* Экран приветствия на весь экран */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 20px, transparent 20px, transparent 40px);
+            animation: move 60s linear infinite;
+        }
+
+        @keyframes move {
+            0% { transform: translate(-10%, -10%) rotate(0deg); }
+            100% { transform: translate(-30%, -30%) rotate(10deg); }
+        }
+
+        .hero-content {
+            z-index: 2;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 10vw, 5rem);
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255,105,180,0.5);
+            animation: fadeInUp 1.5s ease;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            animation: fadeInUp 1.5s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1.5s ease 0.4s both;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: #ff4b7d;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ff6b9d;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255,75,125,0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: #1a1a2e;
+            transform: translateY(-3px);
+        }
+
+        /* Секции */
+        .section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ff4b7d, transparent);
+        }
+
+        /* Сетка фото с подписями */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .photo-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .photo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255,75,125,0.3);
+        }
+
+        .photo-card img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .photo-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .photo-caption {
+            padding: 20px;
+            font-size: 1.2rem;
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+            border-top: 2px solid #ff4b7d;
+            font-weight: 500;
+        }
+
+        /* Видео секция */
+        .video-section {
+            background: #16213e;
+            border-radius: 30px;
+            padding: 40px;
+            margin: 60px auto;
+        }
+
+        .video-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .video-container video {
+            width: 100%;
+            display: block;
+        }
+
+        /* Список благодарностей */
+        .thanks-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            list-style: none;
+            margin-top: 40px;
+        }
+
+        .thanks-list li {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            border-left: 5px solid #ff4b7d;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .thanks-list li:hover {
+            transform: translateX(10px);
+            background: rgba(255, 75, 125, 0.2);
+            border-left-color: #ffb347;
+        }
+
+        .thanks-list li::before {
+            content: '❤️ ';
+            margin-right: 10px;
+        }
+
+        /* Секретная кнопка */
+        .secret-section {
+            text-align: center;
+            padding: 80px 20px;
+            background: #0f3460;
+        }
+
+        .secret-btn {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 0 #7f1d3b;
+        }
+
+        .secret-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #7f1d3b;
+        }
+
+        .secret-message {
+            margin-top: 40px;
+            font-size: 2rem;
+            display: none;
+            animation: pop 0.5s ease;
+        }
+
+        .secret-message.show {
+            display: block;
+        }
+
+        .secret-message img {
+            max-width: 300px;
+            border-radius: 20px;
+            margin-top: 20px;
+            box-shadow: 0 0 50px rgba(255,75,125,0.5);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Адаптация */
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 2rem;
+            }
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Кнопка управления музыкой -->
+    <button class="music-control" id="musicToggle">🔊 Вкл/Выкл музыку</button>
+
+    <!-- Главный экран -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Спасибо, что ты есть</h1>
+            <p>2 месяца счастья</p>
+            <div class="btn-group">
+                <a href="#video" class="btn btn-primary">Смотреть видео</a>
+                <a href="#thanks" class="btn btn-secondary">Спасибо</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Фотографии с подписями -->
+    <section class="section" id="photos">
+        <h2 class="section-title">Наши моменты</h2>
+        <div class="photo-grid" id="photoGrid">
+            <!-- Фото 1-10 с подписями будут вставлены через JS -->
+        </div>
+    </section>
+
+    <!-- Видео -->
+    <section class="section video-section" id="video">
+        <h2 class="section-title">Наше видео</h2>
+        <div class="video-container">
+            <video id="mainVideo" controls playsinline>
+                <!-- Источник видео будет вставлен через JS -->
+                <source src="" type="video/mp4">
+                Твой браузер не поддерживает видео.
+            </video>
+        </div>
+    </section>
+
+    <!-- Список Спасибо -->
+    <section class="section" id="thanks">
+        <h2 class="section-title">Спасибо тебе за...</h2>
+        <ul class="thanks-list" id="thanksList">
+            <!-- Пункты вставятся через JS -->
+        </ul>
+    </section>
+
+    <!-- Секретный сюрприз -->
+    <section class="secret-section">
+        <button class="secret-btn" id="secretBtn">🎁 Открыть подарок</button>
+        <div class="secret-message" id="secretMessage">
+            <h3>Хочу сказать тебе что безмерно благодарен тебе за то что ты была со мной на протяжении этих 2 месяцев, что мы прошли через многое, через плохое и хорошее, но самое главное что остановились на хорошем, ты делаешь меня самым счастливым человеком на земле, а я знаю что я делаю счастливым тебя, это самое прекрасное что может быть, наши отношения прекрасные горжусь ими.. горжусь тобой.. Спасибо тебе за все, родная, с нашим праздником тебя!!! ❤️</h3>
+            <!-- Тут будет фото (например, 11-е, самое любимое) -->
+            <img src="" alt="Наше фото" id="secretPhoto">
+        </div>
+    </section>
+
+    <!-- Аудио (фоновая музыка) -->
+    <audio id="bgMusic" loop>
+        <source src="" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // =============================================
+        // НАСТРОЙКИ - ЗДЕСЬ ТЫ МЕНЯЕШЬ НАЗВАНИЯ ФАЙЛОВ И ПОДПИСИ
+        // =============================================
+        const config = {
+            // Музыка (поддерживает mp3, wav, ogg)
+            musicFile: "2.mp3",     // ← Укажи название своего музыкального файла
+
+            // Видео (mp4, webm, ogg)
+            videoFile: "1.mp4",       // ← Укажи название своего видео
+
+            // Фото и подписи к ним (10 штук)
+            // Формат: { file: "имя_файла.jpg", caption: "твоя подпись" }
+            photos: [
+                { file: "3.jpg", caption: "самая красивая" },
+                { file: "4.jpg", caption: "самая милая" },
+                { file: "5.jpg", caption: "ЯЗЫК МИЛАШКИИИ" },
+                { file: "6.jpg", caption: "неописуемо прекрасна" },
+                { file: "7.jpg", caption: "самая великолепная" },
+                { file: "8.jpg", caption: "ИГРУЛИМ В МАЙНКРАФТ ЕХЕХЕХ" },
+                { file: "9.jpg", caption: "ой мы.. поцеловал милашку" },
+                { file: "10.jpg", caption: "ОЙ СНОВА МЫ МИЛАКШИ В ШОКЕ, МЫ ОСОБЕННО ТЫ" },
+                { file: "11.jpg", caption: "ой.. наблюдаем..." },
+                { file: "12.jpg", caption: "слей ребята" }
+            ],
+
+            // Секретное фото (самое любимое, например, 11-е)
+            secretPhoto: "13.jpg", // ← Фото для секретного подарка
+
+            // Список благодарностей (30 штук)
+            thanksList: [
+                "Что выбрала именно меня",
+                "За твои глаза",
+                "За твой смех",
+                "За то, как ты говоришь 'люблю тебя, котенок'",
+                "Что ты есть в моей жизни",
+                "За то что мурлыкаешь",
+                "За наше утро",
+                "За поддержку",
+                "За то, что ты такая красивая",
+                "За наши долгие разговоры",
+                "За то, как ты держишь меня за руку",
+                "За твои шутки",
+                "За то, что веришь в меня",
+                "За твои объятия",
+                "За то, как вкусно пахнешь",
+                "За твою улыбку",
+                "За то, что ты есть",
+                "За твое терпение",
+                "За то как мы проводим вместе время",
+                "За то, что пытаешься правильно кушать, умничка горжусь.",
+                "За совместные фото",
+                "За прогулки",
+                "За 'спокойной ночи и сладких снов'",
+                "За то, что вдохновляешь меня на правильный поступки и действия",
+                "За твой характер",
+                "За то, что ты самая лучшая",
+                "За наше совместное будущее",
+                "За то, что любишь меня",
+                "За то, что мы вместе",
+                "За всё, всё, всё ❤️"
+            ]
+        };
+
+        // =============================================
+        // КОД ЗАПУСКА - ТУТ НИЧЕГО НЕ ТРОГАЕМ
+        // =============================================
+
+        // Получаем элементы
+        const music = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const mainVideo = document.getElementById('mainVideo');
+        const photoGrid = document.getElementById('photoGrid');
+        const thanksList = document.getElementById('thanksList');
+        const secretBtn = document.getElementById('secretBtn');
+        const secretMessage = document.getElementById('secretMessage');
+        const secretPhoto = document.getElementById('secretPhoto');
+
+        // Устанавливаем источники
+        music.querySelector('source').src = config.musicFile;
+        mainVideo.querySelector('source').src = config.videoFile;
+        music.load();
+        mainVideo.load();
+
+        // Вставляем фото с подписями
+        config.photos.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            card.innerHTML = `
+                <img src="${item.file}" alt="Фото ${index+1}" loading="lazy">
+                <div class="photo-caption">${item.caption}</div>
+            `;
+            photoGrid.appendChild(card);
+        });
+
+        // Вставляем список благодарностей
+        config.thanksList.forEach(text => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            thanksList.appendChild(li);
+        });
+
+        // Устанавливаем секретное фото
+        secretPhoto.src = config.secretPhoto;
+
+        // Логика музыки
+        let musicPlaying = false;
+        musicToggle.addEventListener('click', () => {
+            if (musicPlaying) {
+                music.pause();
+                musicToggle.style.background = 'rgba(255,255,255,0.15)';
+            } else {
+                music.play().catch(e => console.log('Автовоспроизведение заблокировано, нужно взаимодействие'));
+                musicToggle.style.background = '#ff4b7d';
+            }
+            musicPlaying = !musicPlaying;
+        });
+
+        // Пытаемся включить музыку при первом взаимодействии с сайтом
+        document.body.addEventListener('click', function initMusic() {
+            if (!musicPlaying) {
+                music.play().catch(e => {});
+                musicPlaying = true;
+                musicToggle.style.background = '#ff4b7d';
+            }
+            document.body.removeEventListener('click', initMusic);
+        }, { once: true });
+
+        // Секретный подарок
+        secretBtn.addEventListener('click', () => {
+            secretMessage.classList.toggle('show');
+            if (secretMessage.classList.contains('show')) {
+                secretBtn.textContent = '🎁 Закрыть подарок';
+            } else {
+                secretBtn.textContent = '🎁 Открыть подарок';
+            }
+        });
+
+        // Обработка ошибок загрузки
+        window.addEventListener('error', function(e) {
+            if (e.target.tagName === 'IMG') {
+                e.target.src = 'https://via.placeholder.com/400x400/1a1a2e/ff4b7d?text=Фото+не+найдено';
+            }
+        }, true);
+
+        music.addEventListener('error', () => {
+            console.log('Музыка не загрузилась, проверь название файла');
+            musicToggle.textContent = '⚠️ Файл музыки не найден';
+        });
+
+        mainVideo.addEventListener('error', () => {
+            console.log('Видео не загрузилось, проверь название файла');
+        });
+    </script>
+</body>
+</html>
